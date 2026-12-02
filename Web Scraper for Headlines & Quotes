@@ -1,0 +1,104 @@
+
+import requests
+import json
+from bs4 import BeautifulSoup
+
+# Web Scraper for Headlines and Quotes
+
+def scrape_headlines():
+
+    url = "https://news.ycombinator.com/"
+
+    headers = {
+        "User-Agent": "Mozilla/5.0"
+    }
+
+    try:
+        print("\nConnecting to website...")
+
+        response = requests.get(
+            url,
+            headers=headers,
+            timeout=15
+        )
+
+        response.raise_for_status()
+
+        soup = BeautifulSoup(response.text, "html.parser")
+
+        # Extract headlines
+        headline_tags = soup.select("span.titleline > a")
+
+        headlines = []
+
+        for tag in headline_tags:
+            title = tag.get_text(strip=True)
+            link = tag.get("href")
+
+            if title and link:
+                headlines.append({
+                    "title": title,
+                    "link": link
+                })
+
+        if not headlines:
+            print("No headlines found!")
+            return
+
+        # Display headlines
+        print("\n===== TECHNOLOGY HEADLINES =====")
+
+        for index, item in enumerate(headlines, start=1):
+            print("\n", index, ".", item["title"])
+            print("Link:", item["link"])
+
+        # Save as JSON
+        with open("headlines.json", "w", encoding="utf-8") as file:
+            json.dump(headlines, file, indent=4)
+
+        # Save as TXT
+        with open("headlines.txt", "w", encoding="utf-8") as file:
+            for index, item in enumerate(headlines, start=1):
+                file.write(str(index) + ". " + item["title"] + "\n")
+                file.write("Link: " + item["link"] + "\n\n")
+
+        print("\nHeadlines saved successfully!")
+        print("Created: headlines.json")
+        print("Created: headlines.txt")
+
+    except requests.exceptions.Timeout:
+        print("Error: Connection timed out!")
+
+    except requests.exceptions.ConnectionError:
+        print("Error: Check your internet connection!")
+
+    except requests.exceptions.HTTPError as error:
+        print("HTTP Error:", error)
+
+    except requests.exceptions.RequestException as error:
+        print("Request Error:", error)
+
+
+# Main Menu
+def main():
+
+    while True:
+        print("\n===== WEB SCRAPER =====")
+        print("1. Scrape Technology Headlines")
+        print("2. Exit")
+
+        choice = input("Enter your choice: ")
+
+        if choice == "1":
+            scrape_headlines()
+
+        elif choice == "2":
+            print("Thank you for using Web Scraper!")
+            break
+
+        else:
+            print("Invalid choice! Please try again.")
+
+
+if __name__ == "__main__":
+    main()
